@@ -3,6 +3,7 @@ package com.thiru.kafka;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 import java.time.Instant;
@@ -39,7 +40,13 @@ public class producerApp extends KafkaProducer<String,String> {
                     + "}";
 
             ProducerRecord<String, String> producerRecord =  new ProducerRecord<>(topic,key,value);
-            kafkaProducer.send(producerRecord);
+            kafkaProducer.send(producerRecord,(RecordMetadata recordMetadata, Exception exception) ->{
+                if(exception != null){
+                    System.out.println("Error from consumer" +exception.getMessage());
+                    return;
+                }
+                System.out.println("MetaData from "+key +" partion =" + recordMetadata.partition() + " offset=" +recordMetadata.offset());
+            });
 
         }
 
